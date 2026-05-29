@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Z</title>
+    <meta charset="utf-8" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="mb-3">
+            <label class="form-label">Химическая формула</label>
+            <input class="form-control" id="smiles">
+        </div>
+        <button onclick="send()" class="btn btn-primary">Отправить</button>
+
+        <p id="tox" class="text-primary">Токсичность:</p>
+        <p id="ppdb_level" class="text-primary">Класс опасности: </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script>
+    async function send(){
+        const smiles = document.getElementById("smiles").value;
+        const tox = document.getElementById("tox");
+        const ppdb_level = document.getElementById("ppdb_level");
+
+        const response = await fetch("/toxic", {
+                method: "POST",
+                headers: { "Accept": "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    'smiles': smiles
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                if (data.tox) {
+                    tox.textContent = "Токсичонсть: да";
+                    tox.className = "text-danger";
+                }
+                else {
+                    tox.textContent = "Токсичонсть: нет";
+                    tox.className = "text-success";
+                }
+
+                if (data.ppdb_level == 0) {
+                    ppdb_level.textContent = "Класс опасности: 0";
+                    ppdb_level.className = "text-success";
+                }
+                else if (data.ppdb_level == 1) {
+                    ppdb_level.textContent = "Класс опасности: 1";
+                    ppdb_level.className = "text-warning";
+                }
+                else {
+                    ppdb_level.textContent = "Класс опасности: 2";
+                    ppdb_level.className = "text-danger";   
+                }
+            }
+    }
+</script>
+
+</body>
+</html>
